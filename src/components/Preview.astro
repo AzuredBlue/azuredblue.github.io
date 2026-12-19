@@ -1,0 +1,89 @@
+---
+import { getImage, Image } from 'astro:assets';
+import type { Project } from '../data/projects';
+
+const { project } = Astro.props as { project: Project };
+const { clip } = project;
+const still = clip && (await getImage({ src: clip.still, width: 1100 }));
+---
+
+<div class:list={['preview', { fill: clip }]}>
+	{
+		clip ? (
+			<video src={clip.src} poster={still?.src} aria-label={clip.alt} muted loop playsinline preload="none" />
+		) : (
+			project.shots?.map(({ image, alt }) => <Image src={image} alt={alt} />)
+		)
+	}
+</div>
+
+<script>
+	const touch = matchMedia('(hover: none)').matches;
+	const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	// Without hover, a clip plays while it is on screen. With reduced motion, only once tapped.
+	const onScreen = new IntersectionObserver(
+		(entries) => {
+			for (const { target, isIntersecting } of entries) {
+				const video = target as HTMLVideoElement;
+				if (isIntersecting) play(video);
+				else video.pause();
+			}
+		},
+		{ threshold: 0.6 },
+	);
+
+	function play(video: HTMLVideoElement) {
+		// Leaving before the clip has loaded rejects the promise, which is fine
+		video.play().catch(() => {});
+	}
+
+	for (const video of document.querySelectorAll<HTMLVideoElement>('.preview video')) {
+		if (touch && !still) {
+			onScreen.observe(video);
+			continue;
+		}
+		const card = video.closest('li')!;
+		card.addEventListener('mouseenter', () => play(video));
+		card.addEventListener('mouseleave', () => video.pause());
+		card.addEventListener('focusin', () => play(video));
+		card.addEventListener('focusout', () => video.pause());
+	}
+</script>
+
+<style>
+	.preview {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 12px;
+		aspect-ratio: 16 / 9;
+		padding: 20px;
+		overflow: hidden;
+		border-radius: 16px;
+		background: var(--preview);
+		color: var(--text-soft);
+		text-align: center;
+	}
+
+	.preview.fill {
+		padding: 0;
+	}
+
+	img {
+		min-height: 0;
+		width: auto;
+		height: auto;
+		max-width: 100%;
+		max-height: 100%;
+		object-fit: contain;
+		border-radius: 6px;
+	}
+
+	video {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+</style>

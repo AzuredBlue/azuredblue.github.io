@@ -1,6 +1,11 @@
 ---
+import { Font, Image } from 'astro:assets';
+import avatar from '../assets/avatar.jpg';
+import Preview from '../components/Preview.astro';
+import { github, groups } from '../data/projects';
 ---
 
+<!doctype html>
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
@@ -8,9 +13,447 @@
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Hello, world</title>
+		<meta name="description" content="AzuredBlue's projects: anime tools and small desktop utilities." />
+		<title>AzuredBlue</title>
+		<Font cssVariable="--font" preload />
+		<script is:inline>
+			// Runs before the page is drawn, so a saved light mode doesn't flash dark first
+			try {
+				if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+			} catch {}
+		</script>
 	</head>
 	<body>
-		<h1>Hello, world!</h1>
+		<header>
+			<Image class="picture" src={avatar} alt="" loading="eager" />
+			<h1>AzuredBlue</h1>
+			<p>Huh? Why that color? Well... I like blue?</p>
+			<a class="button main" href={github}>GitHub</a>
+			<button class="theme" type="button" aria-label="Light mode" aria-pressed="false" title="Light mode">
+				<svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+					<circle cx="12" cy="12" r="4.5"></circle>
+					<path
+						d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"
+					></path>
+				</svg>
+				<svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+					<path
+						d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.4 5.4 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8C12.92 3.04 12.46 3 12 3z"
+					></path>
+				</svg>
+			</button>
+		</header>
+
+		<main>
+			{
+				groups.map((group) => (
+					<section aria-labelledby={group.id}>
+						<h2 id={group.id}>{group.name}</h2>
+						<ul role="list">
+							{group.projects.map((project) => (
+								<li>
+									<Preview project={project} />
+									<div class="text">
+										<h3>{project.name}</h3>
+										<p>{project.text}</p>
+										<a
+											class="button"
+											href={`${github}/${project.name}`}
+											aria-label={`View ${project.name} on GitHub`}
+										>
+											View on GitHub
+										</a>
+									</div>
+								</li>
+							))}
+						</ul>
+					</section>
+				))
+			}
+		</main>
+
+		<script>
+			const root = document.documentElement;
+			const button = document.querySelector('.theme')!;
+			const isLight = () => root.dataset.theme === 'light';
+			const update = () => button.setAttribute('aria-pressed', String(isLight()));
+
+			update();
+			button.addEventListener('click', () => {
+				root.dataset.theme = isLight() ? 'dark' : 'light';
+				update();
+				try {
+					localStorage.setItem('theme', root.dataset.theme);
+				} catch {}
+			});
+		</script>
 	</body>
 </html>
+
+<style is:global>
+	:root {
+		color-scheme: dark;
+		--page: #10141d;
+		--card: #1b2230;
+		--preview: #28334b;
+		--text: #e3e6f0;
+		--text-soft: #b4bac8;
+		--primary: #a9c4f5;
+		--on-primary: #0d2a5c;
+		--tonal: #2a3a5c;
+		--on-tonal: #d3def5;
+		/* Overshoots a little and settles */
+		--spring: 0.4s linear(0, 0.28 8%, 0.82 20%, 1.08 30%, 1.13 37%, 1.05 50%, 0.98 63%, 0.99 76%, 1);
+	}
+
+	:root[data-theme='light'] {
+		color-scheme: light;
+		--page: #f7f8fd;
+		--card: #e9edf7;
+		--preview: #d7dff0;
+		--text: #1a1c22;
+		--text-soft: #454954;
+		--primary: #2d5bab;
+		--on-primary: #fff;
+		--tonal: #d3def5;
+		--on-tonal: #173a78;
+	}
+
+	* {
+		box-sizing: border-box;
+		margin: 0;
+	}
+
+	body {
+		max-width: 1776px;
+		margin: 0 auto;
+		padding: 32px 48px 0;
+		font: 400 1.0625rem/1.6 var(--font);
+	}
+
+	:root {
+		background: var(--page);
+		color: var(--text);
+	}
+
+	h1,
+	h2,
+	h3 {
+		font-weight: 600;
+		line-height: 1.2;
+	}
+
+	/* Same order as a project: name and button on one row, text beneath */
+	header {
+		display: grid;
+		grid-template-columns: auto auto auto minmax(0, 1fr);
+		gap: 4px 24px;
+		align-items: center;
+		justify-items: start;
+		margin-bottom: 32px;
+	}
+
+	.picture {
+		grid-row: span 2;
+		display: block;
+		width: 112px;
+		height: 112px;
+		border-radius: 32px;
+	}
+
+	h1 {
+		font-size: 3.25rem;
+		letter-spacing: -0.02em;
+	}
+
+	header p {
+		grid-area: 2 / 2 / auto / -1;
+		align-self: start;
+		color: var(--text-soft);
+		font-size: 1.3125rem;
+	}
+
+	.button,
+	.theme {
+		border-radius: 24px;
+		background: var(--tonal);
+		color: var(--on-tonal);
+		transition: border-radius var(--spring);
+	}
+
+	.button {
+		display: inline-block;
+		padding: 9px 20px;
+		font-size: 1rem;
+		font-weight: 500;
+		text-decoration: none;
+	}
+
+	.button.main {
+		grid-area: 1 / 3;
+		padding: 12px 28px;
+		background: var(--primary);
+		color: var(--on-primary);
+	}
+
+	.theme {
+		grid-area: 1 / 4;
+		justify-self: end;
+		display: grid;
+		place-items: center;
+		width: 48px;
+		height: 48px;
+		padding: 0;
+		border: 0;
+		cursor: pointer;
+	}
+
+	.theme svg {
+		grid-area: 1 / 1;
+		width: 24px;
+		height: 24px;
+		transition:
+			rotate var(--spring),
+			scale var(--spring),
+			opacity 0.15s;
+	}
+
+	.sun {
+		fill: currentColor;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+	}
+
+	.moon {
+		fill: currentColor;
+	}
+
+	/* The icon shows the mode the button switches to */
+	:root:not([data-theme='light']) .moon,
+	:root[data-theme='light'] .sun {
+		opacity: 0;
+		rotate: -90deg;
+		scale: 0.5;
+	}
+
+	:focus-visible {
+		outline: 3px solid var(--primary);
+		outline-offset: 3px;
+	}
+
+	section {
+		margin-bottom: 64px;
+	}
+
+	h2 {
+		margin: 0 0 20px 8px;
+		font-size: 1.75rem;
+	}
+
+	/* Each group is one block: round on the outside, tight between projects */
+	ul {
+		display: grid;
+		gap: 4px;
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		--inner: 8px;
+		container-type: inline-size;
+		display: flex;
+		flex-direction: column;
+		gap: 16px;
+		padding: 16px;
+		border-radius: var(--tl, var(--inner)) var(--tr, var(--inner)) var(--br, var(--inner)) var(--bl, var(--inner));
+		background: var(--card);
+		transition: border-radius var(--spring);
+	}
+
+	li:first-child {
+		--tl: 32px;
+		--tr: 32px;
+	}
+
+	li:last-child {
+		--bl: 32px;
+		--br: 32px;
+	}
+
+	.text {
+		display: grid;
+		justify-items: start;
+		padding: 0 4px 4px;
+	}
+
+	h3 {
+		font-size: 1.4375rem;
+		overflow-wrap: anywhere;
+	}
+
+	.text p {
+		margin: 6px 0 14px;
+		color: var(--text-soft);
+		text-wrap: pretty;
+	}
+
+	/* With room for both, the button sits beside the name */
+	@container (min-width: 396px) {
+		.text {
+			grid-template-columns: minmax(0, 1fr) auto;
+			column-gap: 12px;
+			align-items: center;
+		}
+
+		.text p {
+			grid-area: 2 / 1 / auto / span 2;
+			margin: 8px 0 0;
+		}
+
+		.text .button {
+			grid-area: 1 / 2;
+			padding-inline: 18px;
+		}
+	}
+
+	@media (hover: hover) {
+		.button:hover,
+		.theme:hover {
+			border-radius: 12px;
+		}
+
+		li:hover {
+			--inner: 16px;
+		}
+	}
+
+	.button:active,
+	.theme:active {
+		border-radius: 6px;
+	}
+
+	@media (min-width: 721px) {
+		ul {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		li:first-child {
+			--tr: initial;
+		}
+
+		li:nth-child(2) {
+			--tr: 32px;
+		}
+
+		li:nth-last-child(2) {
+			--bl: 32px;
+		}
+
+		li:last-child {
+			--bl: initial;
+		}
+	}
+
+	/* Three equal columns: two of anime, one of desktop utilities, sharing row heights */
+	@media (min-width: 1440px) {
+		main {
+			--gap: 32px;
+			display: grid;
+			grid-template-columns: calc((100% - var(--gap) - 4px) / 3 * 2 + 4px) minmax(0, 1fr);
+			grid-template-rows: auto auto auto;
+			gap: 4px var(--gap);
+		}
+
+		section {
+			display: grid;
+			grid-row: span 3;
+			grid-template-rows: subgrid;
+		}
+
+		h2 {
+			margin-bottom: 12px;
+		}
+
+		ul {
+			grid-row: span 2;
+			grid-template-rows: subgrid;
+		}
+
+		section:last-child ul {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		section:last-child li:first-child {
+			--tr: 32px;
+			--bl: initial;
+		}
+
+		section:last-child li:last-child {
+			--tr: initial;
+			--bl: 32px;
+		}
+	}
+
+	@media (min-width: 1600px) {
+		main {
+			--gap: 40px;
+		}
+
+		li {
+			padding: 20px;
+		}
+
+		.text {
+			padding-inline: 8px;
+		}
+	}
+
+	@media (max-width: 1439px) {
+		body {
+			max-width: 1224px;
+			padding-inline: 32px;
+		}
+	}
+
+	@media (max-width: 720px) {
+		body {
+			padding-inline: 20px;
+		}
+
+		header {
+			grid-template-columns: 72px minmax(0, 1fr);
+			gap: 16px;
+		}
+
+		.picture {
+			grid-row: auto;
+			width: 72px;
+			height: 72px;
+			border-radius: 22px;
+		}
+
+		h1 {
+			font-size: min(2.5rem, 10.5vw);
+		}
+
+		header p {
+			grid-area: 2 / 1 / auto / -1;
+			text-wrap: balance;
+		}
+
+		.button.main {
+			grid-area: 3 / 1 / auto / -1;
+		}
+
+		.theme {
+			grid-area: 3 / 2;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		* {
+			transition: none !important;
+		}
+	}
+</style>
