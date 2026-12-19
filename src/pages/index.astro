@@ -2,6 +2,7 @@
 import { Font, Image } from 'astro:assets';
 import avatar from '../assets/avatar.jpg';
 import Preview from '../components/Preview.astro';
+import Shots from '../components/Shots.astro';
 import { github, groups } from '../data/projects';
 ---
 
@@ -45,17 +46,16 @@ import { github, groups } from '../data/projects';
 		</header>
 
 		<main>
-			{
-				groups.map((group) => (
-					<section aria-labelledby={group.id}>
-						<h2 id={group.id}>{group.name}</h2>
-						<ul role="list">
-							{group.projects.map((project) => (
-								<li>
+			<div class="stage">
+				{
+					groups.map((group, g) => (
+						<section>
+							<h2>{group.name}</h2>
+							{group.projects.map((project, p) => (
+								<article id={project.name} class:list={{ on: g === 0 && p === 0 }}>
 									<Preview project={project} />
 									<div class="text">
 										<h3>{project.name}</h3>
-										<p>{project.text}</p>
 										<a
 											class="button"
 											href={`${github}/${project.name}`}
@@ -63,13 +63,41 @@ import { github, groups } from '../data/projects';
 										>
 											View on GitHub
 										</a>
+										<p>{project.text}</p>
 									</div>
-								</li>
+								</article>
 							))}
-						</ul>
-					</section>
-				))
-			}
+						</section>
+					))
+				}
+			</div>
+
+			<div class="picker">
+				{
+					groups.map((group, g) => (
+						<section>
+							<h2>{group.name}</h2>
+							<ul role="list">
+								{group.projects.map((project, p) => (
+									<li>
+										<button
+											type="button"
+											data-project={project.name}
+											aria-pressed={String(g === 0 && p === 0)}
+										>
+											<span class="thumb">
+												{project.clip && <Image src={project.clip.still} alt="" width={640} />}
+												{project.shots && <Shots rows={project.shots} small />}
+											</span>
+											{project.name}
+										</button>
+									</li>
+								))}
+							</ul>
+						</section>
+					))
+				}
+			</div>
 		</main>
 
 		<script>
@@ -86,6 +114,73 @@ import { github, groups } from '../data/projects';
 					localStorage.setItem('theme', root.dataset.theme);
 				} catch {}
 			});
+		</script>
+
+		<script>
+			// With room for it, one project is on the stage and the picker chooses which.
+			// Otherwise every project is listed. Keep the width in step with the styles below.
+			const staged = matchMedia('(min-width: 1100px)');
+			const touch = matchMedia('(hover: none)').matches;
+			const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+			const main = document.querySelector('main')!;
+			const articles = [...document.querySelectorAll<HTMLElement>('article')];
+			const choices = [...document.querySelectorAll<HTMLButtonElement>('.picker button')];
+
+			const play = (article: Element) => {
+				if (staged.matches && !article.classList.contains('on')) return;
+				// Leaving before the clip has loaded rejects the promise, which is fine
+				article.querySelector('video')?.play().catch(() => {});
+			};
+			const pause = (article: Element) => article.querySelector('video')?.pause();
+
+			function show(choice: HTMLButtonElement) {
+				const next = document.getElementById(choice.dataset.project!)!;
+				if (!next.classList.contains('on')) {
+					for (const article of articles) {
+						if (article !== next) pause(article);
+						article.classList.toggle('on', article === next);
+					}
+					for (const other of choices) other.setAttribute('aria-pressed', String(other === choice));
+					const video = next.querySelector('video');
+					if (video) video.currentTime = 0;
+				}
+				play(next);
+			}
+
+			let wait = 0;
+			for (const choice of choices) {
+				// A short wait, so crossing the picker on the way elsewhere doesn't flick through it
+				choice.addEventListener('mouseenter', () => {
+					wait = window.setTimeout(show, 110, choice);
+				});
+				choice.addEventListener('mouseleave', () => clearTimeout(wait));
+				choice.addEventListener('focus', () => choice.matches(':focus-visible') && show(choice));
+				choice.addEventListener('click', () => show(choice));
+			}
+			main.addEventListener('mouseleave', () => articles.forEach(pause));
+
+			// Without hover, a clip plays while it is on screen. With reduced motion, only once tapped.
+			const onScreen = new IntersectionObserver(
+				(entries) => {
+					for (const { target, isIntersecting } of entries) {
+						const article = target.closest('article')!;
+						if (isIntersecting) play(article);
+						else pause(article);
+					}
+				},
+				{ threshold: 0.6 },
+			);
+			for (const article of articles) {
+				if (touch && !still) {
+					const video = article.querySelector('video');
+					if (video) onScreen.observe(video);
+					continue;
+				}
+				article.addEventListener('mouseenter', () => play(article));
+				article.addEventListener('mouseleave', () => staged.matches || pause(article));
+				article.addEventListener('focusin', () => play(article));
+				article.addEventListener('focusout', () => staged.matches || pause(article));
+			}
 		</script>
 	</body>
 </html>
@@ -124,16 +219,16 @@ import { github, groups } from '../data/projects';
 		margin: 0;
 	}
 
-	body {
-		max-width: 1776px;
-		margin: 0 auto;
-		padding: 32px 48px 0;
-		font: 400 1.0625rem/1.6 var(--font);
-	}
-
 	:root {
 		background: var(--page);
 		color: var(--text);
+	}
+
+	body {
+		max-width: 2560px;
+		margin: 0 auto;
+		padding: 24px 32px 32px;
+		font: 400 1.0625rem/1.6 var(--font);
 	}
 
 	h1,
@@ -143,34 +238,30 @@ import { github, groups } from '../data/projects';
 		line-height: 1.2;
 	}
 
-	/* Same order as a project: name and button on one row, text beneath */
 	header {
 		display: grid;
-		grid-template-columns: auto auto auto minmax(0, 1fr);
-		gap: 4px 24px;
+		grid-template-columns: auto auto auto minmax(0, 1fr) auto;
+		gap: 20px;
 		align-items: center;
 		justify-items: start;
-		margin-bottom: 32px;
+		margin-bottom: 20px;
 	}
 
 	.picture {
-		grid-row: span 2;
 		display: block;
-		width: 112px;
-		height: 112px;
-		border-radius: 32px;
+		width: 64px;
+		height: 64px;
+		border-radius: 20px;
 	}
 
 	h1 {
-		font-size: 3.25rem;
+		font-size: 2.25rem;
 		letter-spacing: -0.02em;
 	}
 
 	header p {
-		grid-area: 2 / 2 / auto / -1;
-		align-self: start;
 		color: var(--text-soft);
-		font-size: 1.3125rem;
+		font-size: 1.1875rem;
 	}
 
 	.button,
@@ -187,18 +278,16 @@ import { github, groups } from '../data/projects';
 		font-size: 1rem;
 		font-weight: 500;
 		text-decoration: none;
+		white-space: nowrap;
 	}
 
 	.button.main {
-		grid-area: 1 / 3;
 		padding: 12px 28px;
 		background: var(--primary);
 		color: var(--on-primary);
 	}
 
 	.theme {
-		grid-area: 1 / 4;
-		justify-self: end;
 		display: grid;
 		place-items: center;
 		width: 48px;
@@ -242,89 +331,10 @@ import { github, groups } from '../data/projects';
 		outline-offset: 3px;
 	}
 
-	section {
-		margin-bottom: 64px;
-	}
-
-	h2 {
-		margin: 0 0 20px 8px;
-		font-size: 1.75rem;
-	}
-
-	/* Each group is one block: round on the outside, tight between projects */
-	ul {
-		display: grid;
-		gap: 4px;
-		padding: 0;
-		list-style: none;
-	}
-
-	li {
-		--inner: 8px;
-		container-type: inline-size;
-		display: flex;
-		flex-direction: column;
-		gap: 16px;
-		padding: 16px;
-		border-radius: var(--tl, var(--inner)) var(--tr, var(--inner)) var(--br, var(--inner)) var(--bl, var(--inner));
-		background: var(--card);
-		transition: border-radius var(--spring);
-	}
-
-	li:first-child {
-		--tl: 32px;
-		--tr: 32px;
-	}
-
-	li:last-child {
-		--bl: 32px;
-		--br: 32px;
-	}
-
-	.text {
-		display: grid;
-		justify-items: start;
-		padding: 0 4px 4px;
-	}
-
-	h3 {
-		font-size: 1.4375rem;
-		overflow-wrap: anywhere;
-	}
-
-	.text p {
-		margin: 6px 0 14px;
-		color: var(--text-soft);
-		text-wrap: pretty;
-	}
-
-	/* With room for both, the button sits beside the name */
-	@container (min-width: 396px) {
-		.text {
-			grid-template-columns: minmax(0, 1fr) auto;
-			column-gap: 12px;
-			align-items: center;
-		}
-
-		.text p {
-			grid-area: 2 / 1 / auto / span 2;
-			margin: 8px 0 0;
-		}
-
-		.text .button {
-			grid-area: 1 / 2;
-			padding-inline: 18px;
-		}
-	}
-
 	@media (hover: hover) {
 		.button:hover,
 		.theme:hover {
 			border-radius: 12px;
-		}
-
-		li:hover {
-			--inner: 16px;
 		}
 	}
 
@@ -333,121 +343,182 @@ import { github, groups } from '../data/projects';
 		border-radius: 6px;
 	}
 
-	@media (min-width: 721px) {
-		ul {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-		}
-
-		li:first-child {
-			--tr: initial;
-		}
-
-		li:nth-child(2) {
-			--tr: 32px;
-		}
-
-		li:nth-last-child(2) {
-			--bl: 32px;
-		}
-
-		li:last-child {
-			--bl: initial;
-		}
+	/* The plain list: for smaller screens, and without JavaScript */
+	.stage,
+	.stage section {
+		display: grid;
+		gap: 40px;
 	}
 
-	/* Three equal columns: two of anime, one of desktop utilities, sharing row heights */
-	@media (min-width: 1440px) {
+	.stage {
+		gap: 64px;
+	}
+
+	.stage h2 {
+		margin: 0 0 -20px 8px;
+		font-size: 1.75rem;
+	}
+
+	.text {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 4px 24px;
+		align-items: center;
+		padding: 16px 8px 0;
+	}
+
+	h3 {
+		font-size: 1.625rem;
+		overflow-wrap: anywhere;
+	}
+
+	.text p {
+		grid-column: 1 / -1;
+		max-width: 92ch;
+		color: var(--text-soft);
+		text-wrap: pretty;
+	}
+
+	.picker {
+		display: none;
+	}
+
+	@media (min-width: 1100px) and (scripting: enabled) {
+		/* The stage is as large as the window's height allows with the words beneath */
 		main {
-			--gap: 32px;
 			display: grid;
-			grid-template-columns: calc((100% - var(--gap) - 4px) / 3 * 2 + 4px) minmax(0, 1fr);
-			grid-template-rows: auto auto auto;
-			gap: 4px var(--gap);
+			grid-template-columns: min(100% - clamp(424px, 30vw, 640px), (100vh - 270px) * 16 / 9) minmax(0, 1fr);
+			gap: 32px;
 		}
 
-		section {
+		.stage {
 			display: grid;
-			grid-row: span 3;
-			grid-template-rows: subgrid;
+			gap: 0;
 		}
 
-		h2 {
-			margin-bottom: 12px;
+		.stage section {
+			display: contents;
 		}
 
-		ul {
-			grid-row: span 2;
-			grid-template-rows: subgrid;
+		.stage h2 {
+			display: none;
 		}
 
-		section:last-child ul {
-			grid-template-columns: minmax(0, 1fr);
+		/* The new preview fades in over the old one. The words swap at once, so the button stays still. */
+		article {
+			grid-area: 1 / 1;
+			visibility: hidden;
 		}
 
-		section:last-child li:first-child {
-			--tr: 32px;
-			--bl: initial;
+		article .preview {
+			visibility: hidden;
+			opacity: 0;
+			transition:
+				opacity 0s 0.2s,
+				visibility 0s 0.2s;
 		}
 
-		section:last-child li:last-child {
-			--tr: initial;
-			--bl: 32px;
-		}
-	}
-
-	@media (min-width: 1600px) {
-		main {
-			--gap: 40px;
+		.on,
+		.on .preview {
+			visibility: visible;
 		}
 
-		li {
-			padding: 20px;
+		.on .preview {
+			position: relative;
+			z-index: 1;
+			opacity: 1;
+			transition: opacity 0.2s;
 		}
 
-		.text {
-			padding-inline: 8px;
+		.picker {
+			display: grid;
+			align-content: start;
+			gap: 20px;
 		}
-	}
 
-	@media (max-width: 1439px) {
-		body {
-			max-width: 1224px;
-			padding-inline: 32px;
+		.picker h2 {
+			margin: 0 0 10px 6px;
+			font-size: 1.1875rem;
+		}
+
+		.picker ul {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 4px;
+			padding: 0;
+			list-style: none;
+		}
+
+		.picker button {
+			display: grid;
+			gap: 6px;
+			width: 100%;
+			padding: 8px 8px 10px;
+			border: 0;
+			border-radius: 20px;
+			background: none;
+			color: var(--text-soft);
+			font: 500 1rem/1.3 var(--font);
+			text-align: left;
+			cursor: pointer;
+		}
+
+		.picker button[aria-pressed='true'] {
+			background: var(--tonal);
+			color: var(--on-tonal);
+		}
+
+		.thumb {
+			aspect-ratio: 16 / 9;
+			overflow: hidden;
+			border-radius: 14px;
+			background: var(--preview);
+		}
+
+		.thumb > img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
 		}
 	}
 
 	@media (max-width: 720px) {
 		body {
-			padding-inline: 20px;
+			padding-inline: 16px;
 		}
 
 		header {
-			grid-template-columns: 72px minmax(0, 1fr);
-			gap: 16px;
-		}
-
-		.picture {
-			grid-row: auto;
-			width: 72px;
-			height: 72px;
-			border-radius: 22px;
+			grid-template-columns: auto minmax(0, 1fr) auto;
+			gap: 14px 16px;
+			margin-bottom: 32px;
 		}
 
 		h1 {
+			grid-column: 2 / -1;
 			font-size: min(2.5rem, 10.5vw);
 		}
 
 		header p {
-			grid-area: 2 / 1 / auto / -1;
-			text-wrap: balance;
+			grid-column: 1 / -1;
 		}
 
 		.button.main {
-			grid-area: 3 / 1 / auto / -1;
+			grid-column: 1 / 3;
+		}
+	}
+
+	/* Beside the button, the long names would break into three lines */
+	@media (max-width: 480px) {
+		.text {
+			grid-template-columns: minmax(0, 1fr);
+			justify-items: start;
+			gap: 6px;
 		}
 
-		.theme {
-			grid-area: 3 / 2;
+		.text .button {
+			order: 1;
+			margin-top: 8px;
 		}
 	}
 

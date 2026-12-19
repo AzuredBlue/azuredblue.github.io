@@ -1,0 +1,66 @@
+---
+import { Image } from 'astro:assets';
+import type { Shot } from '../data/projects';
+
+// Rows of screenshots that line up on both sides, as large as fits. `small` is the picker's copy.
+const { rows, small = false } = Astro.props as { rows: Shot[][]; small?: boolean };
+
+const ratio = ({ image }: Shot) => image.width / image.height;
+const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
+const ratios = rows.map((row) => sum(row.map(ratio)));
+const overall = 1 / sum(ratios.map((r) => 1 / r));
+// More than twice its own size, a screenshot gets too blurry
+const widest = 2 * Math.min(...rows.map((row) => sum(row.map(({ image }) => image.width))));
+---
+
+<div class="frame">
+	<div class="shots" style={`--ratio: ${overall.toFixed(3)}; --widest: ${widest}px`}>
+		{
+			rows.map((row, i) => (
+				<div class="row" style={`--share: ${(100 / ratios[i]).toFixed(1)}`}>
+					{row.map((shot) => (
+						<Image
+							src={shot.image}
+							alt={small ? '' : shot.alt}
+							width={Math.min(shot.image.width, small ? 320 : 1200)}
+							style={`--share: ${(100 * ratio(shot)).toFixed(1)}`}
+						/>
+					))}
+				</div>
+			))
+		}
+	</div>
+</div>
+
+<style>
+	.frame {
+		container-type: size;
+		display: grid;
+		place-items: center;
+		width: 100%;
+		height: 100%;
+	}
+
+	.shots {
+		display: flex;
+		flex-direction: column;
+		gap: 1.4cqi;
+		width: min(92cqi, 90cqb * var(--ratio), var(--widest));
+		aspect-ratio: var(--ratio);
+	}
+
+	.row {
+		display: flex;
+		flex: var(--share) 1 0;
+		gap: 1.4cqi;
+		min-height: 0;
+	}
+
+	img {
+		flex: var(--share) 1 0;
+		min-width: 0;
+		height: 100%;
+		object-fit: cover;
+		border-radius: min(1.1cqi, 10px);
+	}
+</style>
