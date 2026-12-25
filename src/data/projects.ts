@@ -7,14 +7,12 @@ import customiseFont from '../assets/mpv-customise-font.png';
 import customiseFontClip from '../assets/mpv-customise-font.mp4';
 import anilistUpdater from '../assets/mpv-anilist-updater.png';
 import anilistUpdaterClip from '../assets/mpv-anilist-updater.mp4';
-import trayWindows from '../assets/traytemp-windows.png';
-import trayWindowsText from '../assets/traytemp-windows-text.png';
-import trayKde from '../assets/traytemp-kde.png';
-import trayKdeLight from '../assets/traytemp-kde-light.png';
-import dimlyFlyout from '../assets/dimly.png';
-import dimlySettings from '../assets/dimly-settings.png';
-import dimlyWindowsFlyout from '../assets/dimly-windows.png';
-import dimlyWindowsSettings from '../assets/dimly-windows-settings.png';
+import trayTemp from '../assets/traytemp.png';
+import trayTempClip from '../assets/traytemp.mp4';
+import dimly from '../assets/dimly.png';
+import dimlyClip from '../assets/dimly.mp4';
+import kdeExpressive from '../assets/kde-expressive.png';
+import kdeExpressiveClip from '../assets/kde-expressive.mp4';
 
 export const github = 'https://github.com/AzuredBlue';
 
@@ -82,26 +80,29 @@ export const groups: { id: string; name: string; projects: Project[] }[] = [
 			{
 				name: 'TrayTemp',
 				text: 'A tiny tray app that shows your CPU and GPU temperature. Hover over an icon for the current, minimum, maximum and average. Windows 10, Windows 11 and KDE Plasma.',
-				shots: [
-					[{ image: trayWindows, alt: 'TrayTemp as icons in the Windows tray' }],
-					[{ image: trayWindowsText, alt: 'TrayTemp as text on the Windows taskbar' }],
-					[{ image: trayKde, alt: 'TrayTemp in a dark KDE Plasma panel' }],
-					[{ image: trayKdeLight, alt: 'TrayTemp in a light KDE Plasma panel' }],
-				],
+				clip: {
+					src: trayTempClip,
+					still: trayTemp,
+					alt: 'The CPU and GPU temperatures rising in the KDE Plasma tray, the details shown on hover, then the menu',
+				},
 			},
 			{
 				name: 'dimly',
-				text: 'A tray app that sets the brightness of external monitors and laptop displays, with schedules, presets and hotkeys. Windows only.',
-				shots: [
-					[
-						{ image: dimlyFlyout, alt: 'The dimly flyout, with a brightness slider per display' },
-						{ image: dimlySettings, alt: 'The dimly settings' },
-					],
-					[
-						{ image: dimlyWindowsFlyout, alt: 'The flyout in the Windows 11 style' },
-						{ image: dimlyWindowsSettings, alt: 'The settings in the Windows 11 style' },
-					],
-				],
+				text: 'A tray app that sets the brightness of external monitors and laptop displays, with schedules, presets and hotkeys. Windows and KDE Plasma.',
+				clip: {
+					src: dimlyClip,
+					still: dimly,
+					alt: 'Two displays being dimmed and brightened from the dimly flyout, then by scrolling over the tray icon',
+				},
+			},
+			{
+				name: 'kde-expressive',
+				text: 'A compact Material 3 Expressive theme for KDE Plasma that takes its colors from your wallpaper. Change the picture, and apps, titlebars and the panel change with it. Dark and light.',
+				clip: {
+					src: kdeExpressiveClip,
+					still: kdeExpressive,
+					alt: 'The desktop turning from pink to green to purple as the wallpaper changes, with Settings, Dolphin, the launcher and the calendar',
+				},
 			},
 		],
 	},
