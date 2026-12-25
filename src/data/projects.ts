@@ -89,12 +89,12 @@ export const groups: { id: string; name: string; projects: Project[] }[] = [
 		name: 'Desktop utilities',
 		projects: [
 			{
-				name: 'TrayTemp',
-				text: 'A tiny tray app that shows your CPU and GPU temperature. Hover over an icon for the current, minimum, maximum and average. Windows 10, Windows 11 and KDE Plasma.',
+				name: 'kde-expressive',
+				text: 'A compact Material 3 Expressive theme for KDE Plasma that takes its colors from your wallpaper. Change the picture, and apps, titlebars and the panel change with it. Dark and light.',
 				clip: {
-					src: trayTempClip,
-					still: trayTemp,
-					alt: 'The CPU and GPU temperatures rising in the KDE Plasma tray, the details shown on hover, then the menu',
+					src: kdeExpressiveClip,
+					still: kdeExpressive,
+					alt: 'The desktop turning from pink to green to purple as the wallpaper changes, with Settings, Dolphin, the launcher and the calendar',
 				},
 			},
 			{
@@ -107,12 +107,12 @@ export const groups: { id: string; name: string; projects: Project[] }[] = [
 				},
 			},
 			{
-				name: 'kde-expressive',
-				text: 'A compact Material 3 Expressive theme for KDE Plasma that takes its colors from your wallpaper. Change the picture, and apps, titlebars and the panel change with it. Dark and light.',
+				name: 'TrayTemp',
+				text: 'A tiny tray app that shows your CPU and GPU temperature. Hover over an icon for the current, minimum, maximum and average. Windows 10, Windows 11 and KDE Plasma.',
 				clip: {
-					src: kdeExpressiveClip,
-					still: kdeExpressive,
-					alt: 'The desktop turning from pink to green to purple as the wallpaper changes, with Settings, Dolphin, the launcher and the calendar',
+					src: trayTempClip,
+					still: trayTemp,
+					alt: 'The CPU and GPU temperatures rising in the KDE Plasma tray, the details shown on hover, then the menu',
 				},
 			},
 		],
