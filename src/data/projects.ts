@@ -7,6 +7,8 @@ import customiseFont from '../assets/mpv-customise-font.png';
 import customiseFontClip from '../assets/mpv-customise-font.mp4';
 import anilistUpdater from '../assets/mpv-anilist-updater.png';
 import anilistUpdaterClip from '../assets/mpv-anilist-updater.mp4';
+import oped from '../assets/mpv-oped.png';
+import opedClip from '../assets/mpv-oped.mp4';
 import trayTemp from '../assets/traytemp.png';
 import trayTempClip from '../assets/traytemp.mp4';
 import dimly from '../assets/dimly.png';
@@ -69,6 +71,15 @@ export const groups: { id: string; name: string; projects: Project[] }[] = [
 					src: anilistUpdaterClip,
 					still: anilistUpdater,
 					alt: 'The show being detected as it plays in mpv, then its AniList progress updating near the end of the episode',
+				},
+			},
+			{
+				name: 'mpv-oped',
+				text: 'An mpv script that finds the opening and ending of anime episodes by itself, marks them as chapters and shows a skip button.',
+				clip: {
+					src: opedClip,
+					still: oped,
+					alt: 'The opening and ending appearing as chapters on the mpv timeline, then the opening being skipped with the button',
 				},
 			},
 		],
