@@ -1,5 +1,8 @@
 # build output
 dist/
+# clips from the media branch
+src/assets/clips/
+
 # generated types
 .astro/
 

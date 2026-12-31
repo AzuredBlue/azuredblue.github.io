@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # These clips live on their own branch, so that a clone does not download them.
+      - run: git fetch --depth 1 origin media && mkdir -p src/assets/clips && git archive FETCH_HEAD | tar x -C src/assets/clips
       # Detects bun.lock and builds with Bun.
       - uses: withastro/action@v6
 

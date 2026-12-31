@@ -3,12 +3,14 @@ import kisetsu from '../assets/kisetsu.png';
 import kisetsuClip from '../assets/kisetsu.mp4';
 import tana from '../assets/tana.png';
 import tanaClip from '../assets/tana.mp4';
-import customiseFont from '../assets/mpv-customise-font.png';
-import customiseFontClip from '../assets/mpv-customise-font.mp4';
-import anilistUpdater from '../assets/mpv-anilist-updater.png';
-import anilistUpdaterClip from '../assets/mpv-anilist-updater.mp4';
-import oped from '../assets/mpv-oped.png';
-import opedClip from '../assets/mpv-oped.mp4';
+import expressiveOsc from '../assets/clips/expressive-osc.png';
+import expressiveOscClip from '../assets/clips/expressive-osc.mp4';
+import customiseFont from '../assets/clips/mpv-customise-font.png';
+import customiseFontClip from '../assets/clips/mpv-customise-font.mp4';
+import anilistUpdater from '../assets/clips/mpv-anilist-updater.png';
+import anilistUpdaterClip from '../assets/clips/mpv-anilist-updater.mp4';
+import oped from '../assets/clips/mpv-oped.png';
+import opedClip from '../assets/clips/mpv-oped.mp4';
 import trayTemp from '../assets/traytemp.png';
 import trayTempClip from '../assets/traytemp.mp4';
 import dimly from '../assets/dimly.png';
@@ -53,6 +55,15 @@ export const groups: { id: string; name: string; projects: Project[] }[] = [
 					src: tanaClip,
 					still: tana,
 					alt: 'Browsing the tana library, opening a show and playing its next episode',
+				},
+			},
+			{
+				name: 'expressive-osc',
+				text: 'Material 3 Expressive controls for mpv, in the accent color of your desktop. Previews on the timeline, menus with search, and a layout you can rearrange in one config file.',
+				clip: {
+					src: expressiveOscClip,
+					still: expressiveOsc,
+					alt: 'The mpv controls in use: previews on the timeline, dragging it, then the subtitle, audio and episode menus',
 				},
 			},
 			{
