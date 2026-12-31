@@ -9,6 +9,7 @@ import customiseFont from '../assets/clips/mpv-customise-font.png';
 import customiseFontClip from '../assets/clips/mpv-customise-font.mp4';
 import anilistUpdater from '../assets/clips/mpv-anilist-updater.png';
 import anilistUpdaterClip from '../assets/clips/mpv-anilist-updater.mp4';
+import subtitleSearch from '../assets/mpv-subtitle-search.webp';
 import oped from '../assets/clips/mpv-oped.png';
 import opedClip from '../assets/clips/mpv-oped.mp4';
 import trayTemp from '../assets/traytemp.png';
@@ -83,6 +84,11 @@ export const groups: { id: string; name: string; projects: Project[] }[] = [
 					still: anilistUpdater,
 					alt: 'The show being detected as it plays in mpv, then its AniList progress updating near the end of the episode',
 				},
+			},
+			{
+				name: 'mpv-subtitle-search',
+				text: 'Search the subtitles in mpv and jump straight to a line you missed. With expressive-osc, the list follows the dialogue as the episode plays.',
+				shots: [[{ image: subtitleSearch, alt: 'The subtitle search menu in mpv with the current line highlighted' }]],
 			},
 			{
 				name: 'mpv-oped',
